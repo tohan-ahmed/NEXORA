@@ -57,6 +57,73 @@ function isNpex(id) {
   return id === OWNER_ID || loadNpex().includes(id);
 }
 
+// ANTINUKE CONFIGURATION
+const antiNukeFile = path.join(dataDir, "antinuke.json");
+
+if (!fs.existsSync(antiNukeFile)) {
+  fs.writeFileSync(antiNukeFile, JSON.stringify({}, null, 2));
+}
+
+function loadAntiNuke() {
+  try {
+    return JSON.parse(fs.readFileSync(antiNukeFile, "utf8"));
+  } catch {
+    return {};
+  }
+}
+
+function saveAntiNuke(config) {
+  fs.writeFileSync(antiNukeFile, JSON.stringify(config, null, 2));
+}
+
+async function setupSecurityRoles(guild) {
+  const me = await guild.members.fetch(client.user.id);
+
+  if (!me.permissions.has([
+    PermissionsBitField.Flags.ManageRoles,
+    PermissionsBitField.Flags.ViewAuditLog
+  ])) {
+    throw new Error("Bot needs Manage Roles and View Audit Log permissions.");
+  }
+
+  const botHighest = me.roles.highest;
+
+  if (botHighest.position < 3) {
+    throw new Error("Move the bot role higher in Server Role Settings.");
+  }
+
+  const roleNames = [
+    "NEXORA Prime Security™",
+    "NEXORA Unbypassable Security™"
+  ];
+
+  const roles = [];
+
+  for (const name of roleNames) {
+    let role = guild.roles.cache.find(r => r.name === name);
+
+    if (!role) {
+      role = await guild.roles.create({
+        name,
+        color: "#e8a0c8",
+        permissions: [],
+        hoist: true,
+        mentionable: false,
+        reason: "NEXORA AntiNuke setup"
+      });
+    }
+
+    roles.push(role);
+  }
+
+  await guild.roles.setPositions([
+    { id: roles[0].id, position: botHighest.position - 1 },
+    { id: roles[1].id, position: botHighest.position - 2 }
+  ]);
+
+  return roles;
+}
+
 client.once("ready", () => {
   console.log(`NEXORA online as ${client.user.tag}`);
   console.log(`Main Owner: ${OWNER_ID}`);
@@ -136,6 +203,56 @@ if (command === "help") {
         `Pong! 🏓 ${client.ws.ping}ms`
       );
     }
+
+// ANTINUKE COMMANDS
+if (command === "antinuke") {
+  const action = (args.shift() || "").toLowerCase();
+  const config = loadAntiNuke();
+
+  if (action === "on") {
+    try {
+      await setupSecurityRoles(message.guild);
+
+      config[message.guild.id] = {
+        enabled: true,
+        enabledAt: new Date().toISOString()
+      };
+
+      saveAntiNuke(config);
+
+      return message.reply(
+        "🛡️ **NEXORA AntiNuke Enabled!**\n\n" +
+        "✅ NEXORA Prime Security™\n" +
+        "✅ NEXORA Unbypassable Security™\n" +
+        "✅ Security roles created and positioned."
+      );
+    } catch (error) {
+      console.error("AntiNuke setup error:", error);
+      return message.reply(`❌ Setup failed: ${error.message}`);
+    }
+  }
+
+  if (action === "off") {
+    config[message.guild.id] = { enabled: false };
+    saveAntiNuke(config);
+
+    return message.reply(
+      "⚠️ NEXORA AntiNuke has been disabled. Security roles were not deleted."
+    );
+  }
+
+  if (action === "status") {
+    const enabled = config[message.guild.id]?.enabled === true;
+
+    return message.reply(
+      `🛡️ **NEXORA AntiNuke Status:** ${enabled ? "🟢 ON" : "🔴 OFF"}`
+    );
+  }
+
+  return message.reply(
+    "Usage: `antinuke on`, `antinuke off`, `antinuke status`"
+  );
+}
 
     // NPEX MANAGEMENT
     if (command === "npex") {
