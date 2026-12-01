@@ -96,9 +96,11 @@ if (command === "help") {
         "👑 » NPEX Management"
     })
     .addFields({
-      name: "Links",
-      value: "[Invite Me](YOUR_INVITE_LINK) | [Support Server](YOUR_SUPPORT_LINK)"
-    })
+  name: "Links",
+  value:
+    "[Invite Me](https://discord.com/oauth2/authorize?client_id=1577311468096069662&permissions=84992&scope=bot%20applications.commands)\n" +
+    "[Support Server](https://discord.gg/rUwzvSR5v)"
+})
     .setFooter({ text: "NEXORA Development • Designed for your server" });
 
   const menu = new StringSelectMenuBuilder()
