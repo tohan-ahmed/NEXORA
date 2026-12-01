@@ -9,7 +9,7 @@ const {
 
 const fs = require("fs");
 const path = require("path");
-
+const http = require("http");
 const OWNER_ID = process.env.OWNER_ID;
 const TOKEN = process.env.DISCORD_TOKEN;
 
@@ -167,5 +167,15 @@ client.on("messageCreate", async (message) => {
 });
 
 client.on("error", console.error);
+// Render HTTP Server
+const PORT = process.env.PORT || 10000;
 
+const server = http.createServer((req, res) => {
+  res.writeHead(200, { "Content-Type": "text/plain" });
+  res.end("NEXORA Bot is running!");
+});
+
+server.listen(PORT, "0.0.0.0", () => {
+  console.log(`HTTP Server running on port ${PORT}`);
+});
 client.login(TOKEN);
