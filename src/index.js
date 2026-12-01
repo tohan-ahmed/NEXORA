@@ -1,10 +1,12 @@
 
 require("dotenv").config();
-
 const {
   Client,
   GatewayIntentBits,
-  PermissionsBitField
+  PermissionsBitField,
+  EmbedBuilder,
+  ActionRowBuilder,
+  StringSelectMenuBuilder
 } = require("discord.js");
 
 const fs = require("fs");
@@ -74,16 +76,57 @@ client.on("messageCreate", async (message) => {
   const command = args.shift().toLowerCase();
 
   try {
-    // HELP
-    if (command === "help") {
-      return message.reply(
-        "**NEXORA COMMANDS**\n" +
-        "`ping` - Bot latency\n" +
-        "`npex add @user` - Give NPEX\n" +
-        "`npex remove @user` - Remove NPEX\n" +
-        "`npex list` - Show NPEX users"
-      );
-    }
+    
+// HELP
+if (command === "help") {
+  const embed = new EmbedBuilder()
+    .setColor("#ff263b")
+    .setTitle("Hey, I'm NEXORA")
+    .setDescription(
+      "A growing Discord bot for server management and security.\n\n" +
+      "• Command Access: Owner & NPEX\n" +
+      "• Total Commands: 5\n" +
+      "• Choose a module below to explore commands."
+    )
+    .setThumbnail(client.user.displayAvatarURL({ size: 256 }))
+    .addFields({
+      name: "Available Modules",
+      value:
+        "🛡️ » General\n" +
+        "👑 » NPEX Management"
+    })
+    .addFields({
+      name: "Links",
+      value: "[Invite Me](YOUR_INVITE_LINK) | [Support Server](YOUR_SUPPORT_LINK)"
+    })
+    .setFooter({ text: "NEXORA Development • Designed for your server" });
+
+  const menu = new StringSelectMenuBuilder()
+    .setCustomId("nexora_help_module")
+    .setPlaceholder("Select Module From Here")
+    .addOptions(
+      {
+        label: "General",
+        description: "Basic bot commands",
+        value: "general",
+        emoji: "🌐"
+      },
+      {
+        label: "NPEX Management",
+        description: "Manage global NPEX access",
+        value: "npex",
+        emoji: "👑"
+      }
+    );
+
+  const row = new ActionRowBuilder().addComponents(menu);
+
+  return message.reply({
+    embeds: [embed],
+    components: [row]
+  });
+}
+
 
     // PING
     if (command === "ping") {
@@ -164,6 +207,34 @@ client.on("messageCreate", async (message) => {
     console.error(error);
     message.reply("An error occurred while executing this command.");
   }
+});
+
+client.on("interactionCreate", async (interaction) => {
+  if (!interaction.isStringSelectMenu()) return;
+  if (interaction.customId !== "nexora_help_module") return;
+
+  let embed = new EmbedBuilder().setColor("#ff263b");
+
+  if (interaction.values[0] === "general") {
+    embed
+      .setTitle("🌐 NEXORA — General")
+      .setDescription(
+        "`help` — Show help menu\n" +
+        "`ping` — Check bot latency"
+      );
+  }
+
+  if (interaction.values[0] === "npex") {
+    embed
+      .setTitle("👑 NEXORA — NPEX Management")
+      .setDescription(
+        "`npex add @user` — Give NPEX\n" +
+        "`npex remove @user` — Remove NPEX\n" +
+        "`npex list` — Show NPEX users"
+      );
+  }
+
+  await interaction.update({ embeds: [embed] });
 });
 
 client.on("error", console.error);
