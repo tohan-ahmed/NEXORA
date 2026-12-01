@@ -368,4 +368,6 @@ const server = http.createServer((req, res) => {
 server.listen(PORT, "0.0.0.0", () => {
   console.log(`HTTP Server running on port ${PORT}`);
 });
-client.login(TOKEN);
+client.login(TOKEN).catch(error => {
+  console.error("DISCORD LOGIN FAILED:", error);
+});
